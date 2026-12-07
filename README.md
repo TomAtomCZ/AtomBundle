@@ -157,6 +157,30 @@ framework:
   file is saved with a safe name and the matching extension. It is still recommended to disable script execution
   in the upload directory on your web server
 
+### Content Security Policy:
+
+* if your app sends a Content Security Policy (e.g. by [NelmioSecurityBundle](https://github.com/nelmio/NelmioSecurityBundle)),
+  it applies to the editor and to the content of the Atoms, for the editors and for the visitors too
+* videos inserted by the editor are embedded from __YouTube__ and __Vimeo__, allow them in `frame-src` (otherwise the
+  browser blocks them), together with other embeds you use, e.g. maps:
+
+```yml
+nelmio_security:
+  csp:
+    enforce:
+      frame-src:
+        - '*.youtube.com'
+        - '*.youtube-nocookie.com'
+        - '*.vimeo.com'
+        # other embeds, e.g.:
+        # - '*.google.com' # Google Maps
+        # - '*.mapy.cz'  # Mapy.cz
+```
+
+* the editor loads nothing from a CDN, it needs only `script-src 'self'`, `style-src 'self' 'unsafe-inline'`
+  (the editor and the formatting of the content – alignment, colors, font size – use inline styles),
+  `img-src 'self' data:` (icons) and `connect-src 'self'` (saving and image upload)
+
 ### Usage:
 
 * __Atoms intentionally works only in `prod` environment!__
