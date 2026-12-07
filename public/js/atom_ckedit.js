@@ -336,9 +336,19 @@
                         'No images have been uploaded yet': 'Zatím nebyly nahrány žádné obrázky',
                         'Images could not be loaded': 'Obrázky se nepodařilo načíst',
                         'Only JPEG, PNG, GIF, BMP and WebP images can be uploaded': 'Nahrát lze pouze obrázky JPEG, PNG, GIF, BMP a WebP',
-                        'Upload failed': 'Nahrání se nezdařilo'
+                        'Upload failed': 'Nahrání se nezdařilo',
+                        'Paragraph': 'Odstavec'
                     }
                 };
+
+            // Jodit translates only Heading 1 - 4, Heading 5 and 6 are made from "Heading 1" of the language
+            const headingOne = (Jodit.lang[language] || {})['Heading 1'];
+            if (typeof headingOne === 'string' && headingOne.indexOf('1') !== -1) {
+                translations[language] = translations[language] || {};
+                ['5', '6'].forEach(function (level) {
+                    translations[language]['Heading ' + level] = headingOne.replace('1', level);
+                });
+            }
 
             atoms.forEach(function (atom) {
                 // Show Atom on mouseover
@@ -383,6 +393,48 @@
                     // Plain textarea for the HTML source and no beautifier: nothing is downloaded from a CDN
                     sourceEditor: 'area',
                     beautifyHTML: false,
+                    // Jodit removes all iframes except YouTube and Vimeo videos (and sandboxes the rest), so e.g.
+                    // embedded maps would be lost on save. Keep them, as CKEditor did.
+                    cleanHTML: {
+                        denyTags: 'script,object,embed',
+                        sandboxIframesInContent: false,
+                        // Keep icons as they are, e.g. <i class="fa fa-phone"></i>: neither remove the empty elements
+                        // (CKEditor removed them too) nor replace <i> by <em> (and <b> by <strong>)
+                        removeEmptyElements: false,
+                        replaceOldTags: false
+                    },
+                    // Spell checking of the browser (underlines typos in the language of the page)
+                    spellcheck: true,
+                    controls: {
+                        // Heading 1 - 6 as in CKEditor (Jodit offers only Heading 1 - 4)
+                        paragraph: {
+                            list: {
+                                p: 'Paragraph',
+                                h1: 'Heading 1',
+                                h2: 'Heading 2',
+                                h3: 'Heading 3',
+                                h4: 'Heading 4',
+                                h5: 'Heading 5',
+                                h6: 'Heading 6',
+                                blockquote: 'Quote',
+                                pre: 'Code'
+                            }
+                        },
+                        // The video popup opens with a video file upload tab, but only images can be uploaded,
+                        // so it offers only the link (YouTube, Vimeo) and the embed code
+                        video: {
+                            popup: function (jodit) {
+                                const uploader = jodit.o.uploader,
+                                    showTab = uploader.showTabInFileSelector;
+                                uploader.showTabInFileSelector = false;
+                                try {
+                                    return Jodit.defaultOptions.controls.video.popup.apply(this, arguments);
+                                } finally {
+                                    uploader.showTabInFileSelector = showTab;
+                                }
+                            }
+                        }
+                    },
                     // Insert images in their natural size (as CKEditor did)
                     imageDefaultWidth: null,
                     // YouTube (and Vimeo) embedding via the built-in "video" button
@@ -480,6 +532,15 @@
                         return false; // Prevents the browser "Save page" dialog
                     },
                     hotkeys: ['ctrl+s', 'cmd+s']
+                });
+
+                // The hotkey does not work in the HTML source view, the browser would offer to save the page there
+                element.addEventListener('keydown', function (e) {
+                    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key || '').toLowerCase() === 's'
+                        && editor.getRealMode() !== Jodit.constants.MODE_WYSIWYG) {
+                        e.preventDefault();
+                        saveAtom(editor);
+                    }
                 });
 
                 // Only the Atom that is being edited shows its toolbar
