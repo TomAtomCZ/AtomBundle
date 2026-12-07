@@ -31,7 +31,9 @@
 
 **For all**
 
-* jQuery
+* no JavaScript library – the frontend is plain JavaScript (jQuery is __no longer required__) and the
+  [Jodit](https://xdsoft.net/jodit/) editor is bundled. The unused legacy `public/js/atom.js` (Raptor editor) was
+  removed, remove it from your templates if you still link it – everything is loaded by `_metasAction`
 
 ### Installation:
 
@@ -133,9 +135,6 @@ framework:
 * `::base.html.twig` (or your base layout):
 
 ```twig
-{# don't forget to include your jQuery (tested with 1.12.4 and 3.7.1): #}
-<script src={{ asset('path/to/jQuery.js') }}></script>
-
 {{ render(controller('TomAtom\\AtomBundle\\Controller\\AtomController::_metasAction')) }}
 ```
 
