@@ -31,9 +31,8 @@
 
 **For all**
 
-* no JavaScript library – the frontend is plain JavaScript (jQuery is __no longer required__) and the
-  [Jodit](https://xdsoft.net/jodit/) editor is bundled. The unused legacy `public/js/atom.js` (Raptor editor) was
-  removed, remove it from your templates if you still link it – everything is loaded by `_metasAction`
+* no JavaScript library – the frontend is plain JavaScript and the [Jodit](https://xdsoft.net/jodit/) editor is
+  bundled (jQuery is __not required__ since 4.0)
 
 ### Installation:
 
@@ -46,7 +45,8 @@
 > * for Symfony __~2.8__: `composer require tomatom/atom-bundle "~1.0"`
 > * for Symfony __~4.2__: `composer require tomatom/atom-bundle "~2.0"`
 > * for Symfony __~5__: `composer require tomatom/atom-bundle "3.0-alpha-5"`
-> * for Symfony __~6|~7|~8__: `composer require tomatom/atom-bundle "^3"` (Symfony 6 only – 3.1.2)
+> * for Symfony __6.0 – 6.3__: `composer require tomatom/atom-bundle "3.1.2"`
+> * for Symfony __6.4|7.4|8__: `composer require tomatom/atom-bundle "^4"` (upgrading from 3.x: see [UPGRADE-4.0.md](UPGRADE-4.0.md))
 
 ### Configuration:
 
