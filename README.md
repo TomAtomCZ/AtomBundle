@@ -169,12 +169,12 @@ nelmio_security:
   csp:
     enforce:
       frame-src:
-        - 'https://www.youtube.com'
-        - 'https://www.youtube-nocookie.com' # embed codes pasted from YouTube with "privacy-enhanced mode"
-        - 'https://player.vimeo.com'
+        - '*.youtube.com'
+        - '*.youtube-nocookie.com'
+        - '*.vimeo.com'
         # other embeds, e.g.:
-        # - 'https://www.google.com' # Google Maps
-        # - 'https://frame.mapy.cz'  # Mapy.cz
+        # - '*.google.com' # Google Maps
+        # - '*.mapy.cz'  # Mapy.cz
 ```
 
 * the editor loads nothing from a CDN, it needs only `script-src 'self'`, `style-src 'self' 'unsafe-inline'`

@@ -350,6 +350,29 @@
                 });
             }
 
+            const videoToolbar = Jodit.atom(Jodit.defaultOptions.popup.iframe.map(function (button) {
+                return button && button.name === 'replace'
+                    ? Object.assign({}, button, {popup: withoutVideoUpload(button.popup)})
+                    : button;
+            }));
+
+            /**
+             * The video tabs (the video button and "Replace" of a selected video) start with a video file upload,
+             * but only images can be uploaded, so they offer only the link (YouTube, Vimeo) and the embed code
+             */
+            function withoutVideoUpload(popup) {
+                return function (jodit) {
+                    const uploader = jodit.o.uploader,
+                        showTab = uploader.showTabInFileSelector;
+                    uploader.showTabInFileSelector = false;
+                    try {
+                        return popup.apply(this, arguments);
+                    } finally {
+                        uploader.showTabInFileSelector = showTab;
+                    }
+                };
+            }
+
             atoms.forEach(function (atom) {
                 // Show Atom on mouseover
                 atom.addEventListener('mouseenter', function () {
@@ -420,20 +443,21 @@
                                 pre: 'Code'
                             }
                         },
-                        // The video popup opens with a video file upload tab, but only images can be uploaded,
-                        // so it offers only the link (YouTube, Vimeo) and the embed code
                         video: {
-                            popup: function (jodit) {
-                                const uploader = jodit.o.uploader,
-                                    showTab = uploader.showTabInFileSelector;
-                                uploader.showTabInFileSelector = false;
-                                try {
-                                    return Jodit.defaultOptions.controls.video.popup.apply(this, arguments);
-                                } finally {
-                                    uploader.showTabInFileSelector = showTab;
-                                }
-                            }
+                            popup: withoutVideoUpload(Jodit.defaultOptions.controls.video.popup)
                         }
+                    },
+                    popup: {
+                        // Toolbar of a selected link without "Insert file", which uploads to the image upload route
+                        // (only images can be uploaded), a link to a file can be made by "Edit link".
+                        // Jodit.atom: Jodit would merge a shorter array with its default by index.
+                        a: Jodit.atom(Jodit.defaultOptions.popup.a.filter(function (button) {
+                            return (typeof button === 'string' ? button : button && button.name) !== 'file';
+                        })),
+                        // Toolbar of a selected video, its "Replace" opens the same tabs as the video button
+                        jodit: videoToolbar,
+                        iframe: videoToolbar,
+                        'jodit-media': videoToolbar
                     },
                     // Insert images in their natural size (as CKEditor did)
                     imageDefaultWidth: null,
