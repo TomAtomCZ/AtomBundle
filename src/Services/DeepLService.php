@@ -2,9 +2,9 @@
 
 namespace TomAtom\AtomBundle\Services;
 
+use DeepL\DeepLClient;
 use DeepL\DeepLException;
-use DeepL\Translator;
-use Exception;
+use InvalidArgumentException;
 
 class DeepLService
 {
@@ -22,15 +22,22 @@ class DeepLService
      * @param string $targetLang The language code of the target translation.
      * @return string The translated text.
      * @throws DeepLException
-     * @throws Exception
      */
     public function translate(string $text, string $sourceLang, string $targetLang): string
     {
-        $translator = new Translator($this->deeplKey);
         $text = html_entity_decode($text);
+        // DeepL rejects an empty text
+        if ($text === '') {
+            return '';
+        }
         if ($targetLang === 'en') {
             $targetLang = 'en-GB';
         }
-        return $translator->translateText($text, $sourceLang, $targetLang);
+        try {
+            return (new DeepLClient($this->deeplKey))->translateText($text, $sourceLang, $targetLang)->text;
+        } catch (InvalidArgumentException $e) {
+            // Invalid arguments (e.g. an empty API key) are not a DeepLException since deepl-php 2
+            throw new DeepLException($e->getMessage(), $e->getCode(), $e);
+        }
     }
 }
